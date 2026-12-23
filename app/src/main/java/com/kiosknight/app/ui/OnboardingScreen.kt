@@ -327,7 +327,7 @@ private fun ExitHelpStep() {
             lineHeight = 22.sp
         )
         Text(
-            "Press Home to open the KioskKnight screen, then tap Exit kiosk mode (or long-press anywhere) and enter your PIN.",
+            "Press Home to open the KioskKnight screen (it auto-returns after 15 s), then tap Exit kiosk mode or long-press anywhere and enter your PIN.",
             color = KioskDim,
             fontSize = 15.sp,
             lineHeight = 22.sp

@@ -369,8 +369,9 @@ private fun HomeScreen(
 
         Text(
             "To leave kiosk mode: in single-app kiosk press Home, then tap Exit kiosk mode " +
-                "(or long-press anywhere) and enter your PIN. In URL kiosk long-press the " +
-                "top-left corner and enter your PIN. The ongoing notification also opens the PIN screen.",
+                "(or long-press anywhere) and enter your PIN; the gate auto-returns in 15 seconds. " +
+                "In URL kiosk long-press the top-left corner and enter your PIN. " +
+                "The ongoing notification also opens the PIN screen.",
             color = KioskDim,
             fontSize = 13.sp,
             lineHeight = 19.sp

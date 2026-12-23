@@ -25,8 +25,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +49,7 @@ import com.kiosknight.app.data.KioskConfig
 import com.kiosknight.app.data.KioskMode
 import com.kiosknight.app.data.KioskPreferences
 import com.kiosknight.app.kiosk.KioskNotifications
+import kotlinx.coroutines.delay
 
 /**
  * Lock-task gate for single-app kiosk mode.
@@ -56,6 +60,11 @@ import com.kiosknight.app.kiosk.KioskNotifications
  * Long-pressing anywhere on this screen also opens the PIN dialog.
  */
 class KioskHomeActivity : ComponentActivity() {
+    companion object {
+        /** If nobody enters the exit PIN, return to the locked app after this many seconds. */
+        private const val AUTO_RETURN_SECONDS = 15
+    }
+
     private lateinit var policy: DevicePolicyController
     private lateinit var config: KioskConfig
     private var showPin by mutableStateOf(false)
@@ -84,6 +93,17 @@ class KioskHomeActivity : ComponentActivity() {
         KioskNotifications.show(this)
         setContent {
             KioskKnightTheme {
+                var secondsLeft by remember { mutableIntStateOf(AUTO_RETURN_SECONDS) }
+                // Countdown pauses while the PIN dialog is open; cancelling the dialog restarts it.
+                LaunchedEffect(showPin) {
+                    if (showPin) return@LaunchedEffect
+                    secondsLeft = AUTO_RETURN_SECONDS
+                    while (secondsLeft > 0) {
+                        delay(1000)
+                        secondsLeft -= 1
+                    }
+                    resumeLockedApp()
+                }
                 BackHandler { resumeLockedApp() }
                 Box(
                     modifier = Modifier
@@ -153,6 +173,16 @@ class KioskHomeActivity : ComponentActivity() {
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(top = 18.dp)
                         )
+                        if (!showPin) {
+                            Text(
+                                "Returning to the locked app in ${secondsLeft}s",
+                                color = KioskDim,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.padding(top = 6.dp)
+                            )
+                        }
                     }
 
                     if (showPin) {

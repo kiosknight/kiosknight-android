@@ -108,11 +108,31 @@ class DevicePolicyController(context: Context) {
     private fun setKioskHome() {
         captureOriginalHomeIfNeeded()
         try {
+            // Remove any previously restored launcher preference first; the policy engine keeps
+            // one persistent preferred HOME value per filter.
+            policyPrefs.getString(KEY_ORIGINAL_HOME, null)?.let { saved ->
+                ComponentName.unflattenFromString(saved)?.let { original ->
+                    if (original.packageName != appContext.packageName) {
+                        try {
+                            dpm.clearPackagePersistentPreferredActivities(
+                                admin,
+                                original.packageName
+                            )
+                        } catch (_: Exception) {
+                        }
+                    }
+                }
+            }
+            try {
+                dpm.clearPackagePersistentPreferredActivities(admin, appContext.packageName)
+            } catch (_: Exception) {
+            }
             dpm.addPersistentPreferredActivity(
                 admin,
                 homeFilter(),
                 ComponentName(appContext, KioskHomeActivity::class.java)
             )
+            Log.d(TAG, "Kiosk HOME set")
         } catch (e: Exception) {
             Log.w(TAG, "setKioskHome failed", e)
         }

@@ -41,7 +41,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A relea
    ```
 2. Open KioskKnight. On first launch an onboarding flow walks through the app and requires you to create a 4–8 digit exit PIN before kiosk mode can start. Then choose **Single app** or **URL / rotation** and press **Start kiosk**.
 3. To leave kiosk mode:
-   - **Single-app kiosk**: press Home to open the KioskKnight gate, then tap **Exit kiosk mode** (or long-press anywhere) and enter the PIN. **Back to app** returns to the locked app.
+   - **Single-app kiosk**: press Home to open the KioskKnight gate, then tap **Exit kiosk mode** (or long-press anywhere) and enter the PIN. **Back to app** returns immediately; if nobody enters the PIN, the gate returns to the locked app automatically after 15 seconds (the timer pauses while the PIN dialog is open).
    - **URL kiosk**: long-press the top-left corner of the screen and enter the PIN.
    - In any kiosk you can also pull down the notification shade, tap **KioskKnight is running**, and enter the PIN.
 
