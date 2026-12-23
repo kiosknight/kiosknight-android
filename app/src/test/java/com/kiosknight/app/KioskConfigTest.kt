@@ -18,8 +18,7 @@ class KioskConfigTest {
             urls = listOf("https://example.com", "https://example.org/dashboard"),
             rotationIntervalSeconds = 20,
             pinHash = PinHasher.hash("4321", salt),
-            pinSalt = salt,
-            licenseKey = "KN1.payload.signature"
+            pinSalt = salt
         )
         val restored = KioskConfig.fromJson(original.toJson())
         assertEquals(original, restored)

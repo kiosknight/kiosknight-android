@@ -16,8 +16,7 @@ data class KioskConfig(
     val urls: List<String> = emptyList(),
     val rotationIntervalSeconds: Int = DEFAULT_ROTATION_SECONDS,
     val pinHash: String = "",
-    val pinSalt: String = "",
-    val licenseKey: String = ""
+    val pinSalt: String = ""
 ) {
     val hasPin: Boolean get() = pinHash.isNotBlank() && pinSalt.isNotBlank()
 
@@ -52,7 +51,6 @@ data class KioskConfig(
         put("rotationIntervalSeconds", rotationIntervalSeconds)
         put("pinHash", pinHash)
         put("pinSalt", pinSalt)
-        put("licenseKey", licenseKey)
     }.toString()
 
     companion object {
@@ -99,8 +97,7 @@ data class KioskConfig(
                     rotationIntervalSeconds = o.optInt("rotationIntervalSeconds", DEFAULT_ROTATION_SECONDS)
                         .coerceIn(MIN_ROTATION_SECONDS, MAX_ROTATION_SECONDS),
                     pinHash = o.optString("pinHash", ""),
-                    pinSalt = o.optString("pinSalt", ""),
-                    licenseKey = o.optString("licenseKey", "")
+                    pinSalt = o.optString("pinSalt", "")
                 )
             } catch (_: Exception) {
                 KioskConfig()

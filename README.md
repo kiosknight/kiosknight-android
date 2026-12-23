@@ -1,6 +1,6 @@
 # KioskKnight — Android Kiosk Mode App
 
-**KioskKnight is an open-source Android kiosk mode app that locks any tablet into a single app or URL — planned free for your first tablet.** It uses Android **Device Owner** (fully managed device) mode to turn a standard tablet into a dedicated kiosk, with a **PIN** protecting kiosk settings and exit.
+**KioskKnight is a free, open-source Android kiosk mode app that locks any tablet into a single app or URL.** It uses Android **Device Owner** (fully managed device) mode to turn a standard tablet into a dedicated kiosk, with a **PIN** protecting kiosk settings and exit.
 
 ## What is Android kiosk mode?
 
@@ -15,11 +15,11 @@ KioskKnight is built for **single app kiosk** and **single URL kiosk** deploymen
 - **URL rotation** — rotate through a playlist of web pages on a schedule.
 - **Device Owner mode** — provision the tablet as a fully managed device for reliable, system-level kiosk mode.
 - **PIN protection** — require a PIN to exit kiosk mode or change kiosk settings.
-- **Open source (MIT)** — the Android app source is public on GitHub; planned free for your first tablet, one-time buyout per extra device.
+- **Free and open source (MIT)** — the Android app is free to use and its source is public on GitHub.
 
 ## Pricing
 
-KioskKnight is planned to be free for your first tablet. Each additional tablet is a planned one-time **$9.90 buyout per device**, with volume discounts for 10+ devices — see [kiosknight.com/pricing](https://kiosknight.com/pricing). The Android app source is open under the [MIT License](LICENSE).
+The KioskKnight Android app is free and open source under the [MIT License](LICENSE). For businesses managing multiple devices, an optional web control center is planned with **per-device pricing** — see [kiosknight.com/pricing](https://kiosknight.com/pricing).
 
 ## Build from source
 
@@ -45,17 +45,9 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A relea
    - **URL kiosk**: long-press the top-left corner of the screen and enter the PIN.
    - In any kiosk you can also pull down the notification shade, tap **KioskKnight is running**, and enter the PIN.
 
+The home screen also shows this device's **Device ID** with a copy button, ready for linking to a control center account when that launches.
+
 Device Owner mode works without root. Single-app kiosk and the ongoing-notification PIN exit need Android 9 (API 28) or newer; on Android 8.x (API 26–27) use URL kiosk mode (exit with the top-left corner long-press and PIN).
-
-## License keys
-
-KioskKnight is planned to be free for one tablet; a license key unlocks additional tablets. Keys are verified offline with ECDSA P-256 (`KN1.<payload>.<signature>`); the app embeds only the public key. Issue keys with `tools/issue_license.py` (Python 3 + `cryptography`) and keep the private key outside the repository:
-
-```sh
-python3 tools/issue_license.py --private-key /secure/license-signing-key.pem --max-devices 5
-```
-
-Optional flags: `--android-id <id>` binds a key to one tablet (the Device ID is shown in the app's License card), `--days N` sets an expiry, and `--id` sets the visible license ID.
 
 ## Download
 

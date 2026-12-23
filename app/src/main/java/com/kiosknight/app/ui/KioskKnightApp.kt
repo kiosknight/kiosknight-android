@@ -59,7 +59,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,15 +72,11 @@ import com.kiosknight.app.admin.DevicePolicyController
 import com.kiosknight.app.data.KioskConfig
 import com.kiosknight.app.data.KioskMode
 import com.kiosknight.app.data.KioskPreferences
-import com.kiosknight.app.license.LicenseManager
-import com.kiosknight.app.license.LicenseResult
 import com.kiosknight.app.security.PinHasher
 import com.kiosknight.app.util.AppListProvider
 import com.kiosknight.app.util.LaunchableApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.text.DateFormat
-import java.util.Date
 
 private enum class AppScreen { HOME, CONFIG, ONBOARDING }
 
@@ -111,7 +106,7 @@ fun KioskKnightApp(
     var pendingStart by remember { mutableStateOf(false) }
 
     val isDeviceOwner = remember(revision, resumeTick) { policy.isDeviceOwner() }
-    val androidId = remember { deviceId(context) }
+    val deviceIdentifier = remember { deviceId(context) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -158,25 +153,14 @@ fun KioskKnightApp(
         AppScreen.HOME -> HomeScreen(
             config = config,
             isDeviceOwner = isDeviceOwner,
-            androidId = androidId,
+            deviceId = deviceIdentifier,
             message = message,
             onEdit = {
                 message = null
                 screen = AppScreen.CONFIG
             },
             onStart = { startKiosk() },
-            onRecheck = { revision++ },
-            onLicenseActivate = { key ->
-                val current = prefs.load()
-                prefs.save(current.copy(licenseKey = key))
-                message = null
-                revision++
-            },
-            onLicenseRemove = {
-                val current = prefs.load()
-                prefs.save(current.copy(licenseKey = ""))
-                revision++
-            }
+            onRecheck = { revision++ }
         )
 
         AppScreen.CONFIG -> ConfigScreen(
@@ -209,13 +193,11 @@ fun KioskKnightApp(
 private fun HomeScreen(
     config: KioskConfig,
     isDeviceOwner: Boolean,
-    androidId: String,
+    deviceId: String,
     message: String?,
     onEdit: () -> Unit,
     onStart: () -> Unit,
-    onRecheck: () -> Unit,
-    onLicenseActivate: (String) -> Unit,
-    onLicenseRemove: () -> Unit
+    onRecheck: () -> Unit
 ) {
     val context = LocalContext.current
     val errors = remember(config) { config.validationErrors() }
@@ -360,12 +342,7 @@ private fun HomeScreen(
             }
         }
 
-        LicenseCard(
-            licenseKey = config.licenseKey,
-            androidId = androidId,
-            onActivate = onLicenseActivate,
-            onRemove = onLicenseRemove
-        )
+        DeviceIdCard(deviceId)
 
         Text(
             "To leave kiosk mode: in single-app kiosk press Home, then tap Exit kiosk mode " +
@@ -381,85 +358,38 @@ private fun HomeScreen(
 }
 
 @Composable
-private fun LicenseCard(
-    licenseKey: String,
-    androidId: String,
-    onActivate: (String) -> Unit,
-    onRemove: () -> Unit
-) {
-    var keyText by remember(licenseKey) { mutableStateOf(licenseKey) }
-    val result = remember(licenseKey, androidId) {
-        if (licenseKey.isBlank()) null else LicenseManager.verify(licenseKey, androidId)
-    }
-
-    InfoCard(title = "License") {
-        when {
-            licenseKey.isBlank() -> {
-                Text(
-                    "Free plan — one device.",
-                    color = KioskOk,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    "A license key unlocks KioskKnight on additional devices.",
-                    color = KioskDim,
-                    fontSize = 14.sp
-                )
-            }
-
-            result is LicenseResult.Valid -> {
-                Text(
-                    "License active",
-                    color = KioskOk,
-                    fontWeight = FontWeight.SemiBold
-                )
-                val expiry = result.info.expiresAt?.takeIf { it > 0L }?.let {
-                    " · expires ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it * 1000L))}"
-                } ?: ""
-                Text(
-                    "Key ${result.info.licenseId} · up to ${result.info.maxDevices} device${if (result.info.maxDevices == 1) "" else "s"}$expiry",
-                    color = KioskDim,
-                    fontSize = 14.sp
-                )
-            }
-
-            result is LicenseResult.Invalid -> {
-                Text(
-                    "License not valid",
-                    color = KioskDanger,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(result.reason, color = KioskDim, fontSize = 14.sp)
-            }
-        }
-
-        OutlinedTextField(
-            value = keyText,
-            onValueChange = { keyText = it },
-            label = { Text("License key") },
-            placeholder = { Text("KN1.…") },
-            singleLine = true,
-            textStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(
-                onClick = { onActivate(keyText.trim()) },
-                enabled = keyText.isNotBlank() && keyText.trim() != licenseKey
-            ) { Text("Activate") }
-            if (licenseKey.isNotBlank()) {
-                OutlinedButton(onClick = {
-                    keyText = ""
-                    onRemove()
-                }) { Text("Remove") }
-            }
-        }
+private fun DeviceIdCard(deviceId: String) {
+    val context = LocalContext.current
+    InfoCard(title = "Device ID") {
         Text(
-            "Device ID: $androidId",
+            "Use this ID to link this device to a KioskKnight control center account when device management launches.",
             color = KioskDim,
-            fontSize = 12.sp,
-            fontFamily = FontFamily.Monospace
+            fontSize = 14.sp,
+            lineHeight = 20.sp
         )
+        Surface(
+            color = KioskBackground,
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                deviceId.ifBlank { "Unavailable" },
+                modifier = Modifier.padding(12.dp),
+                color = KioskCyan,
+                fontSize = 13.sp,
+                fontFamily = FontFamily.Monospace
+            )
+        }
+        OutlinedButton(
+            onClick = {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("KioskKnight device ID", deviceId))
+                Toast.makeText(context, "Device ID copied", Toast.LENGTH_SHORT).show()
+            },
+            enabled = deviceId.isNotBlank()
+        ) {
+            Text("Copy Device ID")
+        }
     }
 }
 
