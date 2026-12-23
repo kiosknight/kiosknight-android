@@ -21,6 +21,39 @@ KioskKnight is built for **single app kiosk** and **single URL kiosk** deploymen
 
 KioskKnight is planned to be free for your first tablet. Each additional tablet is a planned one-time **$9.90 buyout per device**, with volume discounts for 10+ devices — see [kiosknight.com/pricing](https://kiosknight.com/pricing). The Android app source is open under the [MIT License](LICENSE).
 
+## Build from source
+
+Requirements: JDK 17+ (tested with JDK 25), Android SDK Platform 36 and Build-Tools 36.0.0. The Gradle wrapper is included.
+
+```sh
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A release keystore is not included; configure your own signing key outside the repository for release builds.
+
+## Set up kiosk mode
+
+1. Start with a new or factory-reset tablet (no accounts), enable USB debugging, and make KioskKnight **Device Owner** once:
+   ```sh
+   adb shell dpm set-device-owner com.kiosknight.app/.admin.KioskDeviceAdminReceiver
+   ```
+2. Open KioskKnight, choose **Single app** or **URL / rotation**, set a 4–8 digit exit PIN, and press **Start kiosk**.
+3. To leave kiosk mode, open the ongoing KioskKnight notification and enter the PIN. In URL mode you can also long-press the top-left corner of the screen and enter the PIN.
+
+Device Owner mode works without root. Single-app kiosk and the ongoing-notification PIN exit need Android 9 (API 28) or newer; on Android 8.x (API 26–27) use URL kiosk mode (exit with the top-left corner long-press and PIN).
+
+## License keys
+
+KioskKnight is planned to be free for one tablet; a license key unlocks additional tablets. Keys are verified offline with ECDSA P-256 (`KN1.<payload>.<signature>`); the app embeds only the public key. Issue keys with `tools/issue_license.py` (Python 3 + `cryptography`) and keep the private key outside the repository:
+
+```sh
+python3 tools/issue_license.py --private-key /secure/license-signing-key.pem --max-devices 5
+```
+
+Optional flags: `--android-id <id>` binds a key to one tablet (the Device ID is shown in the app's License card), `--days N` sets an expiry, and `--id` sets the visible license ID.
+
 ## Download
 
 KioskKnight is in early development. Google Play and GitHub Releases download links will be added here once they are live.

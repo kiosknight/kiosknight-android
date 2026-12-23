@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">KioskKnight</string>
+    <string name="device_admin_description">KioskKnight uses Android Device Owner mode to lock this tablet into a single app or URL until the exit PIN is entered.</string>
+</resources>
