@@ -40,7 +40,10 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A relea
    adb shell dpm set-device-owner com.kiosknight.app/.admin.KioskDeviceAdminReceiver
    ```
 2. Open KioskKnight. On first launch an onboarding flow walks through the app and requires you to create a 4–8 digit exit PIN before kiosk mode can start. Then choose **Single app** or **URL / rotation** and press **Start kiosk**.
-3. To leave kiosk mode, open the ongoing KioskKnight notification and enter the PIN. In URL mode you can also long-press the top-left corner of the screen and enter the PIN.
+3. To leave kiosk mode:
+   - **Single-app kiosk**: press Home to open the KioskKnight gate, then tap **Exit kiosk mode** (or long-press anywhere) and enter the PIN. **Back to app** returns to the locked app.
+   - **URL kiosk**: long-press the top-left corner of the screen and enter the PIN.
+   - In any kiosk you can also pull down the notification shade, tap **KioskKnight is running**, and enter the PIN.
 
 Device Owner mode works without root. Single-app kiosk and the ongoing-notification PIN exit need Android 9 (API 28) or newer; on Android 8.x (API 26–27) use URL kiosk mode (exit with the top-left corner long-press and PIN).
 

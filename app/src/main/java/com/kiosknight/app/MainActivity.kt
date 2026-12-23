@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
         )
         prefs = KioskPreferences(this)
         policy = DevicePolicyController(this)
+        policy.captureOriginalHomeIfNeeded()
         intent?.getStringExtra(EXTRA_MESSAGE)?.takeIf { it.isNotBlank() }?.let {
             Toast.makeText(this, it, Toast.LENGTH_LONG).show()
         }

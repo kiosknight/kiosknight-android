@@ -320,14 +320,14 @@ private fun ExitHelpStep() {
     )
     OnboardingCard {
         Text(
-            "In single-app or URL kiosk",
+            "In single-app kiosk",
             color = KioskInk,
             fontWeight = FontWeight.SemiBold,
             fontSize = 15.sp,
             lineHeight = 22.sp
         )
         Text(
-            "Pull down the notification shade, tap “KioskKnight is running”, then enter your PIN.",
+            "Press Home to open the KioskKnight screen, then tap Exit kiosk mode (or long-press anywhere) and enter your PIN.",
             color = KioskDim,
             fontSize = 15.sp,
             lineHeight = 22.sp
@@ -341,7 +341,21 @@ private fun ExitHelpStep() {
             lineHeight = 22.sp
         )
         Text(
-            "You can also long-press the top-left corner of the kiosk screen, then enter your PIN.",
+            "Long-press the top-left corner of the kiosk screen, then enter your PIN.",
+            color = KioskDim,
+            fontSize = 15.sp,
+            lineHeight = 22.sp
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "In any kiosk",
+            color = KioskInk,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            lineHeight = 22.sp
+        )
+        Text(
+            "You can also pull down the notification shade, tap “KioskKnight is running”, and enter your PIN.",
             color = KioskDim,
             fontSize = 15.sp,
             lineHeight = 22.sp

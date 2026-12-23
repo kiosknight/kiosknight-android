@@ -4,12 +4,20 @@ import android.app.Activity
 import android.app.ActivityManager
 import android.app.ActivityOptions
 import android.app.admin.DevicePolicyManager
+import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.UserManager
+import android.util.Log
 import androidx.annotation.RequiresApi
+import com.kiosknight.app.ui.KioskHomeActivity
 
 /**
  * Thin wrapper around DevicePolicyManager for Device Owner kiosk mode.
@@ -21,6 +29,8 @@ class DevicePolicyController(context: Context) {
     private val appContext = context.applicationContext
     private val dpm = appContext.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
     private val admin = ComponentName(appContext, KioskDeviceAdminReceiver::class.java)
+    private val policyPrefs: SharedPreferences =
+        appContext.getSharedPreferences("kiosknight_policy", Context.MODE_PRIVATE)
 
     fun isDeviceOwner(): Boolean = try {
         dpm.isDeviceOwnerApp(appContext.packageName)
@@ -33,6 +43,7 @@ class DevicePolicyController(context: Context) {
         dpm.setLockTaskPackages(admin, arrayOf(appContext.packageName))
         applyLockTaskFeatures()
         applyUserRestrictions()
+        clearKioskHome()
     }
 
     /** Allowlist both KioskKnight and the target app so the target can be launched into lock task. */
@@ -40,6 +51,89 @@ class DevicePolicyController(context: Context) {
         dpm.setLockTaskPackages(admin, arrayOf(appContext.packageName, targetPackage))
         applyLockTaskFeatures()
         applyUserRestrictions()
+        setKioskHome()
+    }
+
+    private fun homeFilter(): IntentFilter = IntentFilter(Intent.ACTION_MAIN).apply {
+        addCategory(Intent.CATEGORY_HOME)
+        addCategory(Intent.CATEGORY_DEFAULT)
+    }
+
+    /** First real HOME activity that is not KioskKnight, the framework fallback, or Settings' FallbackHome. */
+    private fun findLauncherComponent(): ComponentName? {
+        return try {
+            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+            val candidates = appContext.packageManager.queryIntentActivities(intent, 0)
+                .mapNotNull { it.activityInfo }
+                .filter {
+                    it.packageName != appContext.packageName &&
+                        it.packageName != "android" &&
+                        it.packageName != "com.android.settings"
+                }
+            val chosen = candidates.firstOrNull {
+                (it.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            } ?: candidates.firstOrNull()
+            chosen?.let { ComponentName(it.packageName, it.name) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Called from the main app (before kiosk starts) so we know which launcher to restore after
+     * temporarily making KioskHomeActivity the preferred HOME activity. No-op once saved or when
+     * KioskKnight already holds the HOME role.
+     */
+    fun captureOriginalHomeIfNeeded() {
+        if (policyPrefs.getString(KEY_ORIGINAL_HOME, null) != null) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val roleManager = appContext.getSystemService(Context.ROLE_SERVICE) as? RoleManager
+                if (roleManager?.isRoleHeld(RoleManager.ROLE_HOME) == true) return
+            } catch (_: Exception) {
+            }
+        }
+        val launcher = findLauncherComponent() ?: return
+        policyPrefs.edit()
+            .putString(KEY_ORIGINAL_HOME, launcher.flattenToString())
+            .apply()
+        Log.d(TAG, "Saved original HOME: $launcher")
+    }
+
+    /**
+     * Make KioskHomeActivity the persistent preferred HOME activity while app kiosk is active.
+     * Pressing the system Home button then opens the KioskKnight gate (Back to app / Exit with PIN)
+     * instead of the launcher, without needing overlay permission.
+     */
+    private fun setKioskHome() {
+        captureOriginalHomeIfNeeded()
+        try {
+            dpm.addPersistentPreferredActivity(
+                admin,
+                homeFilter(),
+                ComponentName(appContext, KioskHomeActivity::class.java)
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "setKioskHome failed", e)
+        }
+    }
+
+    private fun clearKioskHome() {
+        try {
+            dpm.clearPackagePersistentPreferredActivities(admin, appContext.packageName)
+        } catch (e: Exception) {
+            Log.w(TAG, "clearKioskHome failed", e)
+        }
+        // Clearing the policy leaves no default HOME on some builds; restore the launcher we saved.
+        val saved = policyPrefs.getString(KEY_ORIGINAL_HOME, null) ?: return
+        val component = ComponentName.unflattenFromString(saved) ?: return
+        if (component.packageName == appContext.packageName) return
+        try {
+            dpm.addPersistentPreferredActivity(admin, homeFilter(), component)
+            Log.d(TAG, "Restored preferred HOME to $component")
+        } catch (e: Exception) {
+            Log.w(TAG, "restore preferred HOME failed", e)
+        }
     }
 
     private fun applyLockTaskFeatures() {
@@ -76,6 +170,7 @@ class DevicePolicyController(context: Context) {
             if (isDeviceOwner()) dpm.setLockTaskPackages(admin, emptyArray())
         } catch (_: Exception) {
         }
+        clearKioskHome()
         clearUserRestrictions()
         try {
             val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
@@ -90,5 +185,10 @@ class DevicePolicyController(context: Context) {
     @RequiresApi(Build.VERSION_CODES.P)
     fun lockTaskLaunchOptions(): Bundle {
         return ActivityOptions.makeBasic().setLockTaskEnabled(true).toBundle()
+    }
+
+    companion object {
+        private const val TAG = "KioskPolicy"
+        private const val KEY_ORIGINAL_HOME = "original_home"
     }
 }
