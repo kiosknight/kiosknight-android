@@ -221,10 +221,16 @@ private fun WelcomeStep(isDeviceOwner: Boolean) {
         lineHeight = 22.sp
     )
     OnboardingCard {
-        Text("• Lock to a single app or a single URL", color = KioskInk, fontSize = 14.sp)
-        Text("• Rotate through multiple URLs on a schedule", color = KioskInk, fontSize = 14.sp)
-        Text("• Protect exit with a PIN", color = KioskInk, fontSize = 14.sp)
-        Text("• Works with Android Device Owner, no root", color = KioskInk, fontSize = 14.sp)
+        val bulletStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = KioskInk,
+            fontSize = 15.sp,
+            lineHeight = 23.sp,
+            fontWeight = FontWeight.Medium
+        )
+        Text("• Lock to a single app or a single URL", style = bulletStyle)
+        Text("• Rotate multiple URLs on a schedule", style = bulletStyle)
+        Text("• Protect exit with a PIN", style = bulletStyle)
+        Text("• Works with Android Device Owner, no root", style = bulletStyle)
     }
     if (isDeviceOwner) {
         Text(
@@ -317,26 +323,28 @@ private fun ExitHelpStep() {
             "In single-app or URL kiosk",
             color = KioskInk,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp
+            fontSize = 15.sp,
+            lineHeight = 22.sp
         )
         Text(
             "Pull down the notification shade, tap “KioskKnight is running”, then enter your PIN.",
             color = KioskDim,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
+            fontSize = 15.sp,
+            lineHeight = 22.sp
         )
         Spacer(Modifier.height(4.dp))
         Text(
             "In URL kiosk",
             color = KioskInk,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp
+            fontSize = 15.sp,
+            lineHeight = 22.sp
         )
         Text(
             "You can also long-press the top-left corner of the kiosk screen, then enter your PIN.",
             color = KioskDim,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
+            fontSize = 15.sp,
+            lineHeight = 22.sp
         )
     }
     Text(
