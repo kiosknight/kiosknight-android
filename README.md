@@ -12,9 +12,14 @@ KioskKnight is built for **single app kiosk** and **single URL kiosk** deploymen
 
 - **Single app kiosk** — lock the tablet to one installed Android app.
 - **Single URL kiosk** — lock the tablet to one web page or web app.
+- **URL rotation** — rotate through a playlist of web pages on a schedule.
 - **Device Owner mode** — provision the tablet as a fully managed device for reliable, system-level kiosk mode.
 - **PIN protection** — require a PIN to exit kiosk mode or change kiosk settings.
-- **Free and open source** — MIT licensed, no ads, no tracking.
+- **Open source (MIT)** — the Android app source is public on GitHub; free for your first tablet, one-time buyout per extra device.
+
+## Pricing
+
+KioskKnight is free for your first tablet. Each additional tablet is a one-time **$9.90 buyout per device**, with volume discounts for 10+ devices — see [kiosknight.com/pricing](https://kiosknight.com/pricing). The Android app source is open under the [MIT License](LICENSE).
 
 ## Download
 
