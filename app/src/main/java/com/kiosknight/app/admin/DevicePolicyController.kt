@@ -14,7 +14,7 @@ import androidx.annotation.RequiresApi
 /**
  * Thin wrapper around DevicePolicyManager for Device Owner kiosk mode.
  *
- * KioskKnight must be provisioned as Device Owner once per tablet:
+ * KioskKnight must be provisioned as Device Owner once per device:
  *   adb shell dpm set-device-owner com.kiosknight.app/.admin.KioskDeviceAdminReceiver
  */
 class DevicePolicyController(context: Context) {

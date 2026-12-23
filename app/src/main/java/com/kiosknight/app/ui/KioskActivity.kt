@@ -295,7 +295,7 @@ class KioskActivity : ComponentActivity() {
             <body>
               <main>
                 <h1>Page unavailable</h1>
-                <p>KioskKnight could not load this page. The tablet stays locked in kiosk mode.</p>
+                <p>KioskKnight could not load this page. The device stays locked in kiosk mode.</p>
                 <p><code>$safeUrl</code></p>
               </main>
             </body>

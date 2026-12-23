@@ -9,7 +9,7 @@ data class LaunchableApp(
 )
 
 object AppListProvider {
-    /** Returns launchable apps on this tablet, excluding KioskKnight itself. Call off the main thread. */
+    /** Returns launchable apps on this device, excluding KioskKnight itself. Call off the main thread. */
     fun load(context: Context): List<LaunchableApp> {
         val pm = context.packageManager
         val intent = Intent(Intent.ACTION_MAIN, null).addCategory(Intent.CATEGORY_LAUNCHER)

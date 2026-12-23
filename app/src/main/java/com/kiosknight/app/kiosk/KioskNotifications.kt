@@ -24,7 +24,7 @@ object KioskNotifications {
             "Kiosk session",
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Shown while KioskKnight is locking the tablet"
+            description = "Shown while KioskKnight is locking the device"
             setShowBadge(false)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }

@@ -53,7 +53,7 @@ fun ExitPinDialog(
         text = {
             androidx.compose.foundation.layout.Column {
                 Text(
-                    "Enter the exit PIN to unlock this tablet.",
+                    "Enter the exit PIN to unlock this device.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 OutlinedTextField(

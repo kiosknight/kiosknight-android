@@ -30,7 +30,7 @@ sealed class LicenseResult {
  *   v: 1
  *   id: unique license id
  *   plan: "multi-device"
- *   maxDevices: maximum number of tablets unlocked by the plan
+ *   maxDevices: maximum number of devices unlocked by the plan
  *   issuedAt: epoch seconds
  *   expiresAt: optional epoch seconds; omitted/null = never expires
  *   androidId: optional Android ID this key is bound to

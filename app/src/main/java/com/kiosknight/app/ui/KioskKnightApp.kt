@@ -83,7 +83,7 @@ import kotlinx.coroutines.withContext
 import java.text.DateFormat
 import java.util.Date
 
-private enum class AppScreen { HOME, CONFIG }
+private enum class AppScreen { HOME, CONFIG, ONBOARDING }
 
 private const val DEVICE_OWNER_COMMAND =
     "adb shell dpm set-device-owner com.kiosknight.app/.admin.KioskDeviceAdminReceiver"
@@ -95,12 +95,21 @@ fun KioskKnightApp(
     resumeTick: Int
 ) {
     val context = LocalContext.current
-    var screen by remember { mutableStateOf(AppScreen.HOME) }
     var revision by remember { mutableIntStateOf(0) }
+    val config = remember(revision, resumeTick) { prefs.load() }
+    // First launch: no exit PIN yet and onboarding has not been completed.
+    var screen by remember {
+        mutableStateOf(
+            if (!prefs.isOnboardingComplete() && !config.hasPin) {
+                AppScreen.ONBOARDING
+            } else {
+                AppScreen.HOME
+            }
+        )
+    }
     var message by remember { mutableStateOf<String?>(null) }
     var pendingStart by remember { mutableStateOf(false) }
 
-    val config = remember(revision, resumeTick) { prefs.load() }
     val isDeviceOwner = remember(revision, resumeTick) { policy.isDeviceOwner() }
     val androidId = remember { deviceId(context) }
 
@@ -120,7 +129,7 @@ fun KioskKnightApp(
     fun startKiosk() {
         val current = prefs.load()
         if (!isDeviceOwner) {
-            message = "Set up Device Owner on this tablet first."
+            message = "Set up Device Owner on this device first."
             return
         }
         val errors = current.validationErrors()
@@ -129,7 +138,7 @@ fun KioskKnightApp(
             return
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P && current.mode == KioskMode.APP) {
-            message = "Single-app kiosk needs Android 9 (API 28) or newer on this tablet. Use URL mode instead."
+            message = "Single-app kiosk needs Android 9 (API 28) or newer on this device. Use URL mode instead."
             return
         }
         message = null
@@ -181,6 +190,18 @@ fun KioskKnightApp(
                 screen = AppScreen.HOME
             }
         )
+
+        AppScreen.ONBOARDING -> OnboardingScreen(
+            initial = config,
+            isDeviceOwner = isDeviceOwner,
+            onComplete = { saved ->
+                prefs.save(saved)
+                prefs.setOnboardingComplete(true)
+                revision++
+                message = null
+                screen = AppScreen.HOME
+            }
+        )
     }
 }
 
@@ -226,7 +247,7 @@ private fun HomeScreen(
                     color = KioskInk
                 )
                 Text(
-                    "Android kiosk mode for tablets",
+                    "Kiosk mode for Android devices",
                     style = MaterialTheme.typography.bodyMedium,
                     color = KioskDim
                 )
@@ -241,7 +262,7 @@ private fun HomeScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "This tablet can run locked kiosk mode without root.",
+                    "This device can run locked kiosk mode without root.",
                     color = KioskDim,
                     fontSize = 14.sp
                 )
@@ -252,7 +273,7 @@ private fun HomeScreen(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "KioskKnight needs Device Owner access once per tablet. Start with a new or factory-reset tablet (no accounts), enable USB debugging, and run this on a computer:",
+                    "KioskKnight needs Device Owner access once per device. Start with a new or factory-reset device (no accounts), enable USB debugging, and run this on a computer:",
                     color = KioskDim,
                     fontSize = 14.sp,
                     lineHeight = 20.sp
@@ -373,12 +394,12 @@ private fun LicenseCard(
         when {
             licenseKey.isBlank() -> {
                 Text(
-                    "Free plan — one tablet.",
+                    "Free plan — one device.",
                     color = KioskOk,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    "A license key unlocks KioskKnight on additional tablets.",
+                    "A license key unlocks KioskKnight on additional devices.",
                     color = KioskDim,
                     fontSize = 14.sp
                 )
@@ -394,7 +415,7 @@ private fun LicenseCard(
                     " · expires ${DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(it * 1000L))}"
                 } ?: ""
                 Text(
-                    "Key ${result.info.licenseId} · up to ${result.info.maxDevices} tablets$expiry",
+                    "Key ${result.info.licenseId} · up to ${result.info.maxDevices} device${if (result.info.maxDevices == 1) "" else "s"}$expiry",
                     color = KioskDim,
                     fontSize = 14.sp
                 )
@@ -564,7 +585,7 @@ private fun ConfigScreen(
                         Text("Loading installed apps…", color = KioskDim, fontSize = 14.sp)
                     }
                 } else if (list.isEmpty()) {
-                    Text("No launchable apps found on this tablet.", color = KioskDim, fontSize = 14.sp)
+                    Text("No launchable apps found on this device.", color = KioskDim, fontSize = 14.sp)
                 } else {
                     Surface(
                         color = KioskBackground,
@@ -627,7 +648,7 @@ private fun ConfigScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
-                    "One URL locks the tablet to that page. Add more than one URL to rotate through them.",
+                    "One URL locks the device to that page. Add more than one URL to rotate through them.",
                     color = KioskDim,
                     fontSize = 13.sp,
                     lineHeight = 18.sp

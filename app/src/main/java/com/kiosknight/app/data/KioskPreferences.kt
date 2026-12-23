@@ -15,8 +15,16 @@ class KioskPreferences(context: Context) {
         prefs.edit().putString(KEY_CONFIG, config.toJson()).apply()
     }
 
+    /** True once the first-launch onboarding (including setting an exit PIN) has been finished. */
+    fun isOnboardingComplete(): Boolean = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
+
+    fun setOnboardingComplete(complete: Boolean) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, complete).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "kiosknight_config"
         private const val KEY_CONFIG = "kiosk_config"
+        private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
     }
 }
