@@ -1,6 +1,6 @@
 # KioskKnight — Android Kiosk Mode App
 
-**KioskKnight is a free, open-source Android kiosk mode app that locks any tablet into a single app or URL.** It uses Android **Device Owner** (fully managed device) mode to turn a standard tablet into a dedicated kiosk, with a **PIN** protecting kiosk settings and exit.
+**KioskKnight is an open-source Android kiosk mode app that locks any tablet into a single app or URL — planned free for your first tablet.** It uses Android **Device Owner** (fully managed device) mode to turn a standard tablet into a dedicated kiosk, with a **PIN** protecting kiosk settings and exit.
 
 ## What is Android kiosk mode?
 
@@ -15,11 +15,11 @@ KioskKnight is built for **single app kiosk** and **single URL kiosk** deploymen
 - **URL rotation** — rotate through a playlist of web pages on a schedule.
 - **Device Owner mode** — provision the tablet as a fully managed device for reliable, system-level kiosk mode.
 - **PIN protection** — require a PIN to exit kiosk mode or change kiosk settings.
-- **Open source (MIT)** — the Android app source is public on GitHub; free for your first tablet, one-time buyout per extra device.
+- **Open source (MIT)** — the Android app source is public on GitHub; planned free for your first tablet, one-time buyout per extra device.
 
 ## Pricing
 
-KioskKnight is free for your first tablet. Each additional tablet is a one-time **$9.90 buyout per device**, with volume discounts for 10+ devices — see [kiosknight.com/pricing](https://kiosknight.com/pricing). The Android app source is open under the [MIT License](LICENSE).
+KioskKnight is planned to be free for your first tablet. Each additional tablet is a planned one-time **$9.90 buyout per device**, with volume discounts for 10+ devices — see [kiosknight.com/pricing](https://kiosknight.com/pricing). The Android app source is open under the [MIT License](LICENSE).
 
 ## Download
 
