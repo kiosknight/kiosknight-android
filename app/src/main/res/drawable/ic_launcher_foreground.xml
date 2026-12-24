@@ -3,28 +3,35 @@
     android:height="108dp"
     android:viewportWidth="512"
     android:viewportHeight="512">
-    <path
-        android:fillColor="#6F4FF5"
-        android:pathData="M256,56 L424,116 V262 C424,356 352,428 256,464 C160,428 88,356 88,262 V116 Z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#22D3EE"
-        android:strokeAlpha="0.38"
-        android:strokeWidth="8"
-        android:pathData="M256,86 L396,136 V260 C396,338 336,398 256,430 C176,398 116,338 116,260 V136 Z" />
-    <path
-        android:fillColor="#22D3EE"
-        android:pathData="M206,250 h100 a20,20 0 0 1 20,20 v56 a20,20 0 0 1 -20,20 h-100 a20,20 0 0 1 -20,-20 v-56 a20,20 0 0 1 20,-20 z" />
-    <path
-        android:fillColor="#00000000"
-        android:strokeColor="#22D3EE"
-        android:strokeWidth="16"
-        android:strokeLineCap="round"
-        android:pathData="M228,248 v-34 a28,28 0 0 1 56,0 v34" />
-    <path
-        android:fillColor="#0B0F1A"
-        android:pathData="M256,270 a14,14 0 1 1 0,28 a14,14 0 0 1 0,-28 z" />
-    <path
-        android:fillColor="#0B0F1A"
-        android:pathData="M247,286 h18 a4,4 0 0 1 4,4 v26 a8,8 0 0 1 -8,8 h-10 a8,8 0 0 1 -8,-8 v-26 a4,4 0 0 1 4,-4 z" />
+    <!-- Scale the artwork to fit Android's 66dp adaptive-icon safe zone. -->
+    <group
+        android:pivotX="256"
+        android:pivotY="260"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+        <path
+            android:fillColor="#6F4FF5"
+            android:pathData="M256,56 L424,116 V262 C424,356 352,428 256,464 C160,428 88,356 88,262 V116 Z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#22D3EE"
+            android:strokeAlpha="0.38"
+            android:strokeWidth="8"
+            android:pathData="M256,86 L396,136 V260 C396,338 336,398 256,430 C176,398 116,338 116,260 V136 Z" />
+        <path
+            android:fillColor="#22D3EE"
+            android:pathData="M206,250 h100 a20,20 0 0 1 20,20 v56 a20,20 0 0 1 -20,20 h-100 a20,20 0 0 1 -20,-20 v-56 a20,20 0 0 1 20,-20 z" />
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#22D3EE"
+            android:strokeWidth="16"
+            android:strokeLineCap="round"
+            android:pathData="M228,248 v-34 a28,28 0 0 1 56,0 v34" />
+        <path
+            android:fillColor="#0B0F1A"
+            android:pathData="M256,270 a14,14 0 1 1 0,28 a14,14 0 0 1 0,-28 z" />
+        <path
+            android:fillColor="#0B0F1A"
+            android:pathData="M247,286 h18 a4,4 0 0 1 4,4 v26 a8,8 0 0 1 -8,8 h-10 a8,8 0 0 1 -8,-8 v-26 a4,4 0 0 1 4,-4 z" />
+    </group>
 </vector>
