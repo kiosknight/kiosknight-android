@@ -47,6 +47,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -74,7 +75,9 @@ import com.kiosknight.app.data.KioskMode
 import com.kiosknight.app.data.KioskPreferences
 import com.kiosknight.app.security.PinHasher
 import com.kiosknight.app.util.AppListProvider
+import com.kiosknight.app.util.DEVICE_OWNER_GUIDE_URL
 import com.kiosknight.app.util.LaunchableApp
+import com.kiosknight.app.util.openExternalUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -282,6 +285,15 @@ private fun HomeScreen(
                     Button(onClick = onRecheck) { Text("Recheck") }
                 }
             }
+            TextButton(onClick = { openExternalUrl(context, DEVICE_OWNER_GUIDE_URL) }) {
+                Text("How to set up Device Owner →")
+            }
+            Text(
+                "kiosknight.com/device-owner",
+                color = KioskDim,
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Monospace
+            )
         }
 
         InfoCard(title = "Kiosk setup") {

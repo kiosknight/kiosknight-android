@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -43,6 +45,8 @@ import androidx.compose.ui.unit.sp
 import com.kiosknight.app.R
 import com.kiosknight.app.data.KioskConfig
 import com.kiosknight.app.security.PinHasher
+import com.kiosknight.app.util.DEVICE_OWNER_GUIDE_URL
+import com.kiosknight.app.util.openExternalUrl
 
 /**
  * First-launch flow:
@@ -62,6 +66,7 @@ fun OnboardingScreen(
     var pinSalt by remember { mutableStateOf("") }
     var pinHash by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
 
     BackHandler(enabled = step > 0) {
         error = null
@@ -136,7 +141,10 @@ fun OnboardingScreen(
         }
 
         when (step) {
-            0 -> WelcomeStep(isDeviceOwner)
+            0 -> WelcomeStep(
+                isDeviceOwner = isDeviceOwner,
+                onOpenGuide = { openExternalUrl(context, DEVICE_OWNER_GUIDE_URL) }
+            )
             1 -> PinStep(
                 pin = pin,
                 confirmPin = confirmPin,
@@ -207,7 +215,7 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun WelcomeStep(isDeviceOwner: Boolean) {
+private fun WelcomeStep(isDeviceOwner: Boolean, onOpenGuide: () -> Unit) {
     Text(
         "Welcome to KioskKnight",
         style = MaterialTheme.typography.headlineSmall,
@@ -253,6 +261,9 @@ private fun WelcomeStep(isDeviceOwner: Boolean) {
                 fontSize = 13.sp,
                 lineHeight = 19.sp
             )
+        }
+        TextButton(onClick = onOpenGuide) {
+            Text("See the Device Owner setup guide →")
         }
     }
 }
