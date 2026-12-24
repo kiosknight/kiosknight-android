@@ -53,7 +53,11 @@ Device Owner mode works without root. Single-app kiosk and the ongoing-notificat
 
 ## Download
 
-KioskKnight is in early development. Google Play and GitHub Releases download links will be added here once they are live.
+- **GitHub Releases (signed APK):** https://github.com/kiosknight/kiosknight-android/releases/latest
+- **Direct latest APK:** https://github.com/kiosknight/kiosknight-android/releases/latest/download/KioskKnight.apk
+- **Google Play:** link will be added once the production listing is live.
+
+The APK is signed with the KioskKnight upload key. For one-time Device Owner setup, see https://kiosknight.com/device-owner.
 
 ## Links
 
