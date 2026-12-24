@@ -59,6 +59,12 @@ Device Owner mode works without root. Single-app kiosk and the ongoing-notificat
 
 The APK is signed with the KioskKnight upload key. For one-time Device Owner setup, see https://kiosknight.com/device-owner.
 
+**Automatic update checks without Google Play:** install [Obtainium](https://github.com/ImranR98/Obtainium/releases/latest), add the repository `https://github.com/kiosknight/kiosknight-android`, and enable update checks for KioskKnight. Keep using the GitHub Releases channel on a device — do not mix it with a Google Play install, because Play re-signs apps with its own app signing key.
+
+## Remove Device Owner
+
+Android protects Device Owner so a normal release build cannot be removed with an ADB command. The reliable way is a **factory reset** (Settings → System → Reset options → Erase all data), which removes Device Owner and all kiosk restrictions. `adb shell dpm remove-active-admin --user 0 com.kiosknight.app/.admin.KioskDeviceAdminReceiver` only works on test-only builds with `android:testOnly="true"`.
+
 ## Links
 
 - Website: https://kiosknight.com
