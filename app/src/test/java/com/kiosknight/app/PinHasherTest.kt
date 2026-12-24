@@ -1,6 +1,7 @@
 package com.kiosknight.app
 
 import com.kiosknight.app.security.PinHasher
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -31,5 +32,22 @@ class PinHasherTest {
         assertFalse(PinHasher.isAcceptablePin("123456789"))
         assertFalse(PinHasher.isAcceptablePin("12a4"))
         assertFalse(PinHasher.isAcceptablePin(""))
+    }
+
+    @Test
+    fun hashIsDeterministicForSameSalt() {
+        val salt = PinHasher.newSalt()
+        assertEquals(PinHasher.hash("1357", salt), PinHasher.hash("1357", salt))
+        assertNotEquals(PinHasher.hash("1357", salt), PinHasher.hash("1358", salt))
+    }
+
+    @Test
+    fun malformedSaltOrHashIsRejected() {
+        val salt = PinHasher.newSalt()
+        val hash = PinHasher.hash("2468", salt)
+        assertFalse(PinHasher.verify("2468", "not-base64!", hash))
+        assertFalse(PinHasher.verify("2468", salt, "not-base64!"))
+        assertFalse(PinHasher.verify("2468", "", hash))
+        assertFalse(PinHasher.verify("2468", salt, ""))
     }
 }

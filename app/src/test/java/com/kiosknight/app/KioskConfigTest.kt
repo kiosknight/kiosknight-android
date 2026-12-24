@@ -75,4 +75,36 @@ class KioskConfigTest {
         )
         assertTrue(valid.validationErrors().isEmpty())
     }
+
+    @Test
+    fun normalizedUrlsFilterBlankAndAddScheme() {
+        val config = KioskConfig(urls = listOf(" example.com ", "", "http://example.org/path", "   "))
+        assertEquals(listOf("https://example.com", "http://example.org/path"), config.normalizedUrls)
+    }
+
+    @Test
+    fun urlModeRejectsNonHttpSchemes() {
+        val salt = PinHasher.newSalt()
+        val config = KioskConfig(
+            mode = KioskMode.URL,
+            urls = listOf("ftp://example.com"),
+            pinHash = PinHasher.hash("1234", salt),
+            pinSalt = salt
+        )
+        assertTrue(config.validationErrors().any { it.contains("http") })
+    }
+
+    @Test
+    fun rotationIntervalIsClampedWhenLoaded() {
+        val low = KioskConfig.fromJson("""{"rotationIntervalSeconds": 1}""")
+        val high = KioskConfig.fromJson("""{"rotationIntervalSeconds": 99999}""")
+        assertEquals(KioskConfig.MIN_ROTATION_SECONDS, low.rotationIntervalSeconds)
+        assertEquals(KioskConfig.MAX_ROTATION_SECONDS, high.rotationIntervalSeconds)
+    }
+
+    @Test
+    fun unknownModeFallsBackToUrl() {
+        val config = KioskConfig.fromJson("""{"mode":"UNKNOWN"}""")
+        assertEquals(KioskMode.URL, config.mode)
+    }
 }
