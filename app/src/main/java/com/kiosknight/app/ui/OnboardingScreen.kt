@@ -3,6 +3,7 @@ package com.kiosknight.app.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -65,6 +67,7 @@ fun OnboardingScreen(
     var confirmPin by remember { mutableStateOf("") }
     var pinSalt by remember { mutableStateOf("") }
     var pinHash by remember { mutableStateOf("") }
+    var acceptedDeviceOwnerNotice by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
 
@@ -143,6 +146,8 @@ fun OnboardingScreen(
         when (step) {
             0 -> WelcomeStep(
                 isDeviceOwner = isDeviceOwner,
+                accepted = acceptedDeviceOwnerNotice,
+                onAcceptChange = { acceptedDeviceOwnerNotice = it },
                 onOpenGuide = { openExternalUrl(context, DEVICE_OWNER_GUIDE_URL) }
             )
             1 -> PinStep(
@@ -196,6 +201,7 @@ fun OnboardingScreen(
                         else -> onComplete(initial.copy(pinHash = pinHash, pinSalt = pinSalt))
                     }
                 },
+                enabled = step != 0 || acceptedDeviceOwnerNotice,
                 modifier = Modifier
                     .weight(1f)
                     .height(52.dp)
@@ -215,7 +221,12 @@ fun OnboardingScreen(
 }
 
 @Composable
-private fun WelcomeStep(isDeviceOwner: Boolean, onOpenGuide: () -> Unit) {
+private fun WelcomeStep(
+    isDeviceOwner: Boolean,
+    accepted: Boolean,
+    onAcceptChange: (Boolean) -> Unit,
+    onOpenGuide: () -> Unit
+) {
     Text(
         "Welcome to KioskKnight",
         style = MaterialTheme.typography.headlineSmall,
@@ -239,6 +250,7 @@ private fun WelcomeStep(isDeviceOwner: Boolean, onOpenGuide: () -> Unit) {
         Text("• Rotate multiple URLs on a schedule", style = bulletStyle)
         Text("• Protect exit with a PIN", style = bulletStyle)
         Text("• Works with Android Device Owner, no root", style = bulletStyle)
+        Text("• Removing Device Owner later normally requires a factory reset, which erases all data", style = bulletStyle)
     }
     if (isDeviceOwner) {
         Text(
@@ -265,6 +277,25 @@ private fun WelcomeStep(isDeviceOwner: Boolean, onOpenGuide: () -> Unit) {
         TextButton(onClick = onOpenGuide) {
             Text("See the Device Owner setup guide →")
         }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onAcceptChange(!accepted) }
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(
+            checked = accepted,
+            onCheckedChange = onAcceptChange
+        )
+        Text(
+            "I understand that setting Device Owner gives KioskKnight control of this tablet until it is factory reset.",
+            color = KioskInk,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            modifier = Modifier.padding(start = 6.dp)
+        )
     }
 }
 
