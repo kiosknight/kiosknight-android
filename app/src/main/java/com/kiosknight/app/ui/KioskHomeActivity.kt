@@ -52,11 +52,11 @@ import com.kiosknight.app.kiosk.KioskNotifications
 import kotlinx.coroutines.delay
 
 /**
- * Lock-task gate for single-app kiosk mode.
+ * Lock-task gate for URL kiosk and single-app kiosk modes.
  *
- * While app kiosk is active this is registered as the Device Owner's persistent preferred
+ * While kiosk is active this is registered as the Device Owner's persistent preferred
  * HOME activity, so pressing the system Home button opens this screen instead of the launcher.
- * From here the user can return to the locked app or request the PIN-protected exit.
+ * From here the user can return to the locked app / kiosk or request the PIN-protected exit.
  * Long-pressing anywhere on this screen also opens the PIN dialog.
  */
 class KioskHomeActivity : ComponentActivity() {
@@ -78,7 +78,7 @@ class KioskHomeActivity : ComponentActivity() {
 
         val am = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val lockTaskActive = am.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_LOCKED
-        if (!policy.isDeviceOwner() || config.mode != KioskMode.APP || !config.isValid() || !lockTaskActive) {
+        if (!policy.isDeviceOwner() || !config.isValid() || !policy.isKioskActive()) {
             // Stale preferred-home entry or kiosk already ended.
             policy.exitKiosk(this)
             startActivity(
@@ -89,6 +89,29 @@ class KioskHomeActivity : ComponentActivity() {
             finish()
             return
         }
+        if (!lockTaskActive) {
+            // Some ROMs (e.g. LineageOS gesture Home) open the preferred HOME activity outside
+            // lock task. Re-enter lock task on the gate so the device never sits unlocked.
+            try {
+                startLockTask()
+            } catch (_: Exception) {
+            }
+        }
+
+        val isUrlKiosk = config.mode == KioskMode.URL
+        val targetDescription = if (isUrlKiosk) {
+            config.normalizedUrls.firstOrNull()?.let { url ->
+                try {
+                    java.net.URI(url).host?.takeIf { it.isNotBlank() }
+                } catch (_: Exception) {
+                    null
+                }
+            } ?: "the kiosk web page"
+        } else {
+            config.targetLabel.ifBlank { config.targetPackage }
+        }
+        val backLabel = if (isUrlKiosk) "Back to kiosk" else "Back to app"
+        val returnLabel = if (isUrlKiosk) "Returning to kiosk" else "Returning to the locked app"
 
         KioskNotifications.show(this)
         setContent {
@@ -102,9 +125,9 @@ class KioskHomeActivity : ComponentActivity() {
                         delay(1000)
                         secondsLeft -= 1
                     }
-                    resumeLockedApp()
+                    resumeLockedSurface()
                 }
-                BackHandler { resumeLockedApp() }
+                BackHandler { resumeLockedSurface() }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -140,7 +163,7 @@ class KioskHomeActivity : ComponentActivity() {
                             modifier = Modifier.padding(top = 4.dp)
                         )
                         Text(
-                            "This device is locked to ${config.targetLabel.ifBlank { config.targetPackage }}.",
+                            "This device is locked to $targetDescription.",
                             color = KioskDim,
                             fontSize = 15.sp,
                             lineHeight = 22.sp,
@@ -158,12 +181,12 @@ class KioskHomeActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.height(10.dp))
                         OutlinedButton(
-                            onClick = { resumeLockedApp() },
+                            onClick = { resumeLockedSurface() },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(52.dp)
                         ) {
-                            Text("Back to app")
+                            Text(backLabel)
                         }
                         Text(
                             "Long-press anywhere on this screen to enter the exit PIN.",
@@ -175,7 +198,7 @@ class KioskHomeActivity : ComponentActivity() {
                         )
                         if (!showPin) {
                             Text(
-                                "Returning to the locked app in ${secondsLeft}s",
+                                "$returnLabel in ${secondsLeft}s",
                                 color = KioskDim,
                                 fontSize = 13.sp,
                                 lineHeight = 19.sp,
@@ -204,6 +227,35 @@ class KioskHomeActivity : ComponentActivity() {
         controller.systemBarsBehavior =
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller.hide(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun resumeLockedSurface() {
+        if (config.mode == KioskMode.URL) {
+            resumeUrlKiosk()
+        } else {
+            resumeLockedApp()
+        }
+    }
+
+    private fun resumeUrlKiosk() {
+        val intent = Intent(this, KioskActivity::class.java).apply {
+            addFlags(
+                Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP
+            )
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                startActivity(intent, policy.lockTaskLaunchOptions())
+            } else {
+                startActivity(intent)
+            }
+            KioskNotifications.show(this)
+            finish()
+        } catch (_: Exception) {
+            exitKioskAndGoHome()
+        }
     }
 
     private fun resumeLockedApp() {

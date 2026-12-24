@@ -43,7 +43,9 @@ class DevicePolicyController(context: Context) {
         dpm.setLockTaskPackages(admin, arrayOf(appContext.packageName))
         applyLockTaskFeatures()
         applyUserRestrictions()
-        clearKioskHome()
+        // Notifications require LOCK_TASK_FEATURE_HOME, so intercept Home with our gate too.
+        setKioskHome()
+        setKioskActive(true)
     }
 
     /** Allowlist both KioskKnight and the target app so the target can be launched into lock task. */
@@ -52,6 +54,13 @@ class DevicePolicyController(context: Context) {
         applyLockTaskFeatures()
         applyUserRestrictions()
         setKioskHome()
+        setKioskActive(true)
+    }
+
+    fun isKioskActive(): Boolean = policyPrefs.getBoolean(KEY_KIOSK_ACTIVE, false)
+
+    private fun setKioskActive(active: Boolean) {
+        policyPrefs.edit().putBoolean(KEY_KIOSK_ACTIVE, active).apply()
     }
 
     private fun homeFilter(): IntentFilter = IntentFilter(Intent.ACTION_MAIN).apply {
@@ -186,6 +195,7 @@ class DevicePolicyController(context: Context) {
 
     /** Leave lock task mode and remove our device restrictions. PIN verification must happen before calling this. */
     fun exitKiosk(activity: Activity?) {
+        setKioskActive(false)
         try {
             if (isDeviceOwner()) dpm.setLockTaskPackages(admin, emptyArray())
         } catch (_: Exception) {
@@ -210,5 +220,6 @@ class DevicePolicyController(context: Context) {
     companion object {
         private const val TAG = "KioskPolicy"
         private const val KEY_ORIGINAL_HOME = "original_home"
+        private const val KEY_KIOSK_ACTIVE = "kiosk_active"
     }
 }
