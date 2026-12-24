@@ -8,6 +8,23 @@ Android kiosk mode turns a tablet into a single-purpose device: only the chosen 
 
 KioskKnight is built for **single app kiosk** and **single URL kiosk** deployments on Android tablets, using Android's **Device Owner** APIs so kiosk mode works at the system level without root.
 
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/home.png" width="220" alt="KioskKnight home screen"></td>
+    <td><img src="docs/screenshots/onboarding.png" width="220" alt="KioskKnight onboarding and Device Owner acknowledgement"></td>
+    <td><img src="docs/screenshots/kiosk-setup.png" width="220" alt="Kiosk setup screen"></td>
+    <td><img src="docs/screenshots/exit-gate.png" width="220" alt="Kiosk exit gate"></td>
+  </tr>
+  <tr>
+    <td align="center">Home</td>
+    <td align="center">Onboarding</td>
+    <td align="center">Kiosk setup</td>
+    <td align="center">Exit gate</td>
+  </tr>
+</table>
+
 ## Features
 
 - **Single app kiosk** — lock the tablet to one installed Android app.
