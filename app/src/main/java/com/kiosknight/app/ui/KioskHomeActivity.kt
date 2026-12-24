@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.kiosknight.app.BuildConfig
 import com.kiosknight.app.MainActivity
 import com.kiosknight.app.R
 import com.kiosknight.app.admin.DevicePolicyController
@@ -162,6 +163,15 @@ class KioskHomeActivity : ComponentActivity() {
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier.padding(top = 4.dp)
                         )
+                        if (BuildConfig.TEST_LABEL.isNotBlank()) {
+                            Text(
+                                "TEST BUILD · ${BuildConfig.TEST_LABEL}",
+                                color = KioskCyan,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padding(top = 4.dp)
+                            )
+                        }
                         Text(
                             "This device is locked to $targetDescription.",
                             color = KioskDim,
@@ -280,13 +290,24 @@ class KioskHomeActivity : ComponentActivity() {
     }
 
     private fun exitKioskAndGoHome() {
+        restoreSystemBars()
         policy.exitKiosk(this)
         KioskNotifications.cancel(this)
         startActivity(
             Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                        Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                )
             }
         )
         finishAndRemoveTask()
+    }
+
+    private fun restoreSystemBars() {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+        controller.show(WindowInsetsCompat.Type.systemBars())
     }
 }

@@ -11,6 +11,8 @@ val keystorePropertiesFile = rootProject.file("keystore.properties")
 if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
+val testLabel = (project.findProperty("testLabel") as String?)?.trim().orEmpty()
+val escapedTestLabel = testLabel.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.kiosknight.app"
@@ -21,8 +23,9 @@ android {
         applicationId = "com.kiosknight.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "0.1.3"
+        versionCode = 7
+        versionName = "0.1.4"
+        buildConfigField("String", "TEST_LABEL", "\"$escapedTestLabel\"")
     }
 
     signingConfigs {

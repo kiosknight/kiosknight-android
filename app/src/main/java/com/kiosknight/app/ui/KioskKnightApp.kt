@@ -68,6 +68,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import com.kiosknight.app.BuildConfig
 import com.kiosknight.app.R
 import com.kiosknight.app.admin.DevicePolicyController
 import com.kiosknight.app.data.KioskConfig
@@ -236,6 +237,14 @@ private fun HomeScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = KioskDim
                 )
+                if (BuildConfig.TEST_LABEL.isNotBlank()) {
+                    Text(
+                        "TEST BUILD · ${BuildConfig.TEST_LABEL}",
+                        color = KioskCyan,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
 

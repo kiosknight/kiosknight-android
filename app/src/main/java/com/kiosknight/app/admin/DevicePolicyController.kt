@@ -196,12 +196,8 @@ class DevicePolicyController(context: Context) {
     /** Leave lock task mode and remove our device restrictions. PIN verification must happen before calling this. */
     fun exitKiosk(activity: Activity?) {
         setKioskActive(false)
-        try {
-            if (isDeviceOwner()) dpm.setLockTaskPackages(admin, emptyArray())
-        } catch (_: Exception) {
-        }
-        clearKioskHome()
-        clearUserRestrictions()
+        // Stop lock task while it is still active so SystemUI/Launcher can restore gesture navigation.
+        // Clearing the allowlist first can make lockTaskModeState report NONE and skip stopLockTask().
         try {
             val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
             if (am.lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE) {
@@ -209,6 +205,12 @@ class DevicePolicyController(context: Context) {
             }
         } catch (_: Exception) {
         }
+        try {
+            if (isDeviceOwner()) dpm.setLockTaskPackages(admin, emptyArray())
+        } catch (_: Exception) {
+        }
+        clearKioskHome()
+        clearUserRestrictions()
     }
 
     /** Pass as the options bundle to Activity.startActivity to launch an allowlisted app in lock task mode. */
